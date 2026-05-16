@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RizzGPT ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink: #FF3D8A;
+      --yellow: #FFE03D;
+      --purple: #7B2FFF;
+      --cyan: #00E5FF;
+      --bg: #0D0D1A;
+      --card: #161628;
+      --text: #FFFFFF;
+      --muted: #9A9AB0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* animated bg blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+      animation: float 8s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 420px; height: 420px; background: var(--pink); top: -80px; left: -100px; animation-delay: 0s; }
+    .blob-2 { width: 320px; height: 320px; background: var(--purple); bottom: 100px; right: -80px; animation-delay: 2s; }
+    .blob-3 { width: 280px; height: 280px; background: var(--cyan); top: 50%; left: 40%; animation-delay: 4s; }
+
+    @keyframes float {
+      from { transform: translateY(0) scale(1); }
+      to   { transform: translateY(-30px) scale(1.08); }
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    /* HEADER */
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .logo {
+      font-family: 'Bangers', cursive;
+      font-size: clamp(3.5rem, 12vw, 5.5rem);
+      letter-spacing: 4px;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--pink), var(--yellow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      display: block;
+    }
+
+    .tagline {
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--card);
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-title {
+      font-size: 0.75rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 1rem;
+    }
+
+    /* VIBES ROW */
+    .vibes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .vibe-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 100px;
+      padding: 0.45rem 1rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .vibe-btn:hover { border-color: var(--pink); color: var(--pink); transform: scale(1.04); }
+    .vibe-btn.active {
+      background: var(--pink);
+      border-color: var(--pink);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(255,61,138,0.5);
+    }
+
+    /* CONTEXT INPUT */
+    .input-label {
+      font-size: 0.8rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      resize: none;
+      height: 90px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    textarea::placeholder { color: rgba(255,255,255,0.25); }
+    textarea:focus { border-color: var(--purple); }
+
+    /* GENERATE BUTTON */
+    .gen-btn {
+      width: 100%;
+      margin-top: 1.25rem;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      border: none;
+      border-radius: 16px;
+      font-family: 'Bangers', cursive;
+      font-size: 1.5rem;
+      letter-spacing: 2px;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 24px rgba(255,61,138,0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .gen-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(255,61,138,0.5); }
+    .gen-btn:active { transform: scale(0.98); }
+    .gen-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* SPINNER */
+    .spinner {
+      display: inline-block;
+      width: 20px; height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* RESULTS */
+    #results { display: none; }
+
+    .result-card {
+      background: var(--card);
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+      position: relative;
+      animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .result-card:nth-child(2) { animation-delay: 0.08s; }
+    .result-card:nth-child(3) { animation-delay: 0.16s; }
+
+    .result-number {
+      font-family: 'Bangers', cursive;
+      font-size: 1.1rem;
+      color: var(--yellow);
+      letter-spacing: 1px;
+      margin-bottom: 0.4rem;
+    }
+
+    .result-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(255,255,255,0.07);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 0.3rem 0.65rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.5px;
+    }
+    .copy-btn:hover { background: var(--yellow); border-color: var(--yellow); color: #000; }
+    .copy-btn.copied { background: #00E17A; border-color: #00E17A; color: #fff; }
+
+    .results-header {
+      font-family: 'Bangers', cursive;
+      font-size: 1.6rem;
+      letter-spacing: 2px;
+      color: var(--yellow);
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    /* RIZZ METER */
+    .meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.6rem;
+    }
+    .meter-label { font-size: 0.72rem; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); min-width: 70px; }
+    .meter-bar-bg { flex: 1; height: 7px; background: rgba(255,255,255,0.1); border-radius: 100px; overflow: hidden; }
+    .meter-bar { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--pink), var(--yellow)); transition: width 0.6s ease; }
+    .meter-score { font-size: 0.8rem; font-weight: 900; color: var(--yellow); min-width: 28px; text-align: right; }
+
+    /* ERROR */
+    .error-msg {
+      background: rgba(255,61,61,0.12);
+      border: 1.5px solid rgba(255,61,61,0.3);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      color: #FF6B6B;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: none;
+      margin-top: 1rem;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.2);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="wrapper">
+    <header>
+      <span class="logo">RizzGPT</span>
+      <p class="tagline">✨ AI-powered pickup lines ✨</p>
+    </header>
+
+    <div class="card">
+      <p class="card-title">🔥 Choose your vibe</p>
+      <div class="vibes">
+        <button class="vibe-btn active" data-vibe="smooth">Smooth & Charming</button>
+        <button class="vibe-btn" data-vibe="funny">Funny & Silly</button>
+        <button class="vibe-btn" data-vibe="nerdy">Nerdy & Punny</button>
+        <button class="vibe-btn" data-vibe="romantic">Sweet & Romantic</button>
+        <button class="vibe-btn" data-vibe="bold">Bold & Confident</button>
+        <button class="vibe-btn" data-vibe="wholesome">Wholesome 🥺</button>
+      </div>
+
+      <label class="input-label" for="ctx">Give me some context (optional)</label>
+      <textarea id="ctx" placeholder="e.g. She loves hiking and iced coffee. We met at a music festival..."></textarea>
+
+      <button class="gen-btn" id="genBtn" onclick="generateLines()">
+        ✨ Generate My Rizz
+      </button>
+      <div class="error-msg" id="errMsg"></div>
+    </div>
+
+    <div id="results">
+      <p class="results-header">🎯 Your Lines Are Ready</p>
+    </div>
+
+    <footer>Made with 💅 by RizzGPT · Deploy on GitHub Pages</footer>
+  </div>
+
+  <script>
+    let selectedVibe = 'smooth';
+
+    document.querySelectorAll('.vibe-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.vibe-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedVibe = btn.dataset.vibe;
+      });
+    });
+
+    const vibeLabels = {
+      smooth: 'smooth, charming, and effortlessly cool',
+      funny: 'funny, playful, and silly — make them laugh',
+      nerdy: 'nerdy and punny, with clever wordplay or references',
+      romantic: 'sweet and genuinely romantic',
+      bold: 'bold, confident, and direct',
+      wholesome: 'wholesome, cute, and heartwarming'
+    };
+
+    async function generateLines() {
+      const btn = document.getElementById('genBtn');
+      const ctx = document.getElementById('ctx').value.trim();
+      const errMsg = document.getElementById('errMsg');
+      const resultsDiv = document.getElementById('results');
+
+      errMsg.style.display = 'none';
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Generating...';
+
+      const contextNote = ctx ? `Context about the person or situation: ${ctx}` : 'No specific context given — make them universally applicable.';
+      const prompt = `You are RizzGPT, a fun AI that writes the best pickup lines. 
+Generate exactly 3 unique pickup lines that are ${vibeLabels[selectedVibe]}.
+${contextNote}
+
+For each line also give a "rizz score" from 60 to 99.
+
+Respond ONLY with valid JSON in this exact format, no markdown, no explanation:
+{
+  "lines": [
+    {"text": "...", "score": 85},
+    {"text": "...", "score": 72},
+    {"text": "...", "score": 91}
+  ]
+}`;
+
+      try {
+        const response = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 1000,
+            messages: [{ role: 'user', content: prompt }]
+          })
+        });
+
+        const data = await response.json();
+        const raw = data.content.map(i => i.text || '').join('');
+        const clean = raw.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(clean);
+
+        renderResults(parsed.lines);
+      } catch (e) {
+        errMsg.textContent = '😬 Something went wrong. Check your API key in index.html or try again!';
+        errMsg.style.display = 'block';
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '✨ Generate My Rizz';
+    }
+
+    function renderResults(lines) {
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.style.display = 'block';
+
+      // clear old results except header
+      const header = resultsDiv.querySelector('.results-header');
+      resultsDiv.innerHTML = '';
+      if (header) resultsDiv.appendChild(header);
+      else {
+        const h = document.createElement('p');
+        h.className = 'results-header';
+        h.textContent = '🎯 Your Lines Are Ready';
+        resultsDiv.appendChild(h);
+      }
+
+      lines.forEach((line, i) => {
+        const card = document.createElement('div');
+        card.className = 'result-card';
+        card.style.animationDelay = `${i * 0.09}s`;
+        card.innerHTML = `
+          <p class="result-number">LINE ${i + 1}</p>
+          <p class="result-text">${escHtml(line.text)}</p>
+          <div class="meter-wrap">
+            <span class="meter-label">Rizz Score</span>
+            <div class="meter-bar-bg"><div class="meter-bar" style="width:0%"></div></div>
+            <span class="meter-score">${line.score}</span>
+          </div>
+          <button class="copy-btn" onclick="copyLine(this, ${JSON.stringify(line.text)})">COPY</button>
+        `;
+        resultsDiv.appendChild(card);
+
+        // animate meter bar
+        setTimeout(() => {
+          card.querySelector('.meter-bar').style.width = `${line.score}%`;
+        }, 100 + i * 90);
+      });
+
+      resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function copyLine(btn, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = 'COPIED!';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 1800);
+      });
+    }
+
+    function escHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+  </script>
+</body>
+</html>
